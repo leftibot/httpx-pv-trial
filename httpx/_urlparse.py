@@ -201,11 +201,18 @@ class ParseResult(typing.NamedTuple):
 
     def __str__(self) -> str:
         authority = self.authority
+        path = self.path
+        if not authority and path.startswith("//"):
+            # Dot-segment removal can leave a path starting with "//" in a URL
+            # with no authority, which would read back as an authority. Mark
+            # it as a path, as the WHATWG URL serializer does.
+            # See: https://url.spec.whatwg.org/#url-serializing
+            path = "/." + path
         return "".join(
             [
                 f"{self.scheme}:" if self.scheme else "",
                 f"//{authority}" if authority else "",
-                self.path,
+                path,
                 f"?{self.query}" if self.query is not None else "",
                 f"#{self.fragment}" if self.fragment is not None else "",
             ]

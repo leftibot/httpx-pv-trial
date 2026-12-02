@@ -246,6 +246,17 @@ def test_url_percent_escape_host_normalization_is_stable():
     assert httpx.URL("https://exam%5bple.org/").host == "exam%5Bple.org"
 
 
+def test_url_without_authority_path_starting_with_double_slash():
+    # Dot-segment removal leaves "//evil.com/x" as the path of a URL with no
+    # host: its string form must not turn that path into a host.
+    url = httpx.URL("http:/..//evil.com/x")
+    assert url.host == ""
+    assert url.path == "//evil.com/x"
+    assert str(url) == "http:/.//evil.com/x"
+    assert httpx.URL(str(url)) == url
+    assert httpx.URL(str(url)).host == ""
+
+
 def test_url_ipv4_like_host():
     """rare host names used to quality as IPv4"""
     url = httpx.URL("https://023b76x43144/")
