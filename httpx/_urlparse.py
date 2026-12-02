@@ -357,8 +357,8 @@ def encode_host(host: str) -> str:
         # IPv4address = dec-octet "." dec-octet "." dec-octet "." dec-octet
         try:
             ipaddress.IPv4Address(host)
-        except ipaddress.AddressValueError:
-            raise InvalidURL(f"Invalid IPv4 address: {host!r}")
+        except ipaddress.AddressValueError as exc:
+            raise InvalidURL(f"Invalid IPv4 address: {host!r}") from exc
         return host
 
     elif IPv6_STYLE_HOSTNAME.match(host):
@@ -372,8 +372,8 @@ def encode_host(host: str) -> str:
         # square bracket characters are allowed in the URI syntax."
         try:
             ipaddress.IPv6Address(host[1:-1])
-        except ipaddress.AddressValueError:
-            raise InvalidURL(f"Invalid IPv6 address: {host!r}")
+        except ipaddress.AddressValueError as exc:
+            raise InvalidURL(f"Invalid IPv6 address: {host!r}") from exc
         return host[1:-1]
 
     elif host.isascii():
@@ -388,8 +388,8 @@ def encode_host(host: str) -> str:
     # IDNA hostnames
     try:
         return idna.encode(host.lower()).decode("ascii")
-    except idna.IDNAError:
-        raise InvalidURL(f"Invalid IDNA hostname: {host!r}")
+    except idna.IDNAError as exc:
+        raise InvalidURL(f"Invalid IDNA hostname: {host!r}") from exc
 
 
 def normalize_port(port: str | int | None, scheme: str) -> int | None:
@@ -407,8 +407,8 @@ def normalize_port(port: str | int | None, scheme: str) -> int | None:
 
     try:
         port_as_int = int(port)
-    except ValueError:
-        raise InvalidURL(f"Invalid port: {port!r}")
+    except ValueError as exc:
+        raise InvalidURL(f"Invalid port: {port!r}") from exc
 
     # See https://url.spec.whatwg.org/#url-miscellaneous
     default_port = {"ftp": 21, "http": 80, "https": 443, "ws": 80, "wss": 443}.get(

@@ -405,7 +405,7 @@ class URL:
         import collections
         import warnings
 
-        warnings.warn("URL.raw is deprecated.")
+        warnings.warn("URL.raw is deprecated.", stacklevel=2)
         RawURL = collections.namedtuple(
             "RawURL", ["raw_scheme", "raw_host", "port", "raw_path"]
         )

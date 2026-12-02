@@ -280,8 +280,8 @@ def validate_json(
 
     try:
         return json.loads(value)
-    except json.JSONDecodeError:  # pragma: no cover
-        raise click.BadParameter("Not valid JSON")
+    except json.JSONDecodeError as exc:  # pragma: no cover
+        raise click.BadParameter("Not valid JSON") from exc
 
 
 def validate_auth(
