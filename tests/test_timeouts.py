@@ -1,3 +1,5 @@
+import sys
+
 import pytest
 
 import httpx
@@ -13,6 +15,11 @@ async def test_read_timeout(server):
 
 
 @pytest.mark.anyio
+@pytest.mark.skipif(
+    sys.platform == "win32",
+    reason="Windows can take the whole body in one non-blocking send, so the "
+    "write may never block long enough to time out (flaky there).",
+)
 async def test_write_timeout(server):
     timeout = httpx.Timeout(None, write=1e-6)
 
