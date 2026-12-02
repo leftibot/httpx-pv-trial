@@ -277,6 +277,24 @@ def test_url_normalized_port():
     assert url.port is None
 
 
+@pytest.mark.parametrize(
+    "url",
+    [
+        "HTTPS://example.com:443/",
+        "HTTP://example.com:80/",
+        "ftp://example.com:21/",
+        "ws://example.com:80/",
+        "wss://example.com:443/",
+        "WSS://example.com:443/",
+    ],
+)
+def test_url_default_port_is_dropped_whatever_the_scheme_case(url):
+    # Schemes are case-insensitive, so the default port is dropped for "HTTPS"
+    # as it is for "https".
+    assert httpx.URL(url).port is None
+    assert httpx.URL(url) == httpx.URL(url.lower())
+
+
 def test_url_invalid_port():
     with pytest.raises(httpx.InvalidURL) as exc:
         httpx.URL("https://example.com:abc/")
