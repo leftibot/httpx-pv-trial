@@ -2,6 +2,13 @@ site_name: HTTPX
 site_description: A next-generation HTTP client for Python.
 site_url: https://www.python-httpx.org/
 
+# Report broken links and anchors as warnings, so that `mkdocs build --strict` fails on them.
+validation:
+    omitted_files: warn
+    absolute_links: warn
+    unrecognized_links: warn
+    anchors: warn
+
 theme:
     name: 'material'
     custom_dir: 'docs/overrides'
