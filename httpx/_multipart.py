@@ -159,7 +159,11 @@ class FileField:
             raise TypeError(
                 "Multipart file uploads require 'io.BytesIO', not 'io.StringIO'."
             )
-        if isinstance(fileobj, io.TextIOBase):
+        # A text-mode file may also come wrapped, as tempfile's file objects do
+        # (always on Windows), so look at its mode as well as its type.
+        mode = getattr(fileobj, "mode", None)
+        is_text_mode = isinstance(mode, str) and "b" not in mode
+        if isinstance(fileobj, io.TextIOBase) or is_text_mode:
             raise TypeError(
                 "Multipart file uploads must be opened in binary mode, not text mode."
             )

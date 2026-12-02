@@ -380,6 +380,16 @@ def test_multipart_encode_files_raises_exception_with_text_mode_file() -> None:
             httpx.Request("POST", url, data={}, files=files)  # type: ignore[arg-type]
 
 
+def test_multipart_encode_files_raises_exception_with_wrapped_text_mode_file() -> None:
+    # NamedTemporaryFile wraps the file object (as TemporaryFile does on
+    # Windows), so it is not an io.TextIOBase itself.
+    url = "https://www.example.com"
+    with tempfile.NamedTemporaryFile(mode="w+") as upload:
+        files = {"file": ("test.txt", upload, "text/plain")}
+        with pytest.raises(TypeError):
+            httpx.Request("POST", url, data={}, files=files)  # type: ignore[arg-type]
+
+
 def test_multipart_encode_non_seekable_filelike() -> None:
     """
     Test that special readable but non-seekable filelike objects are supported.
