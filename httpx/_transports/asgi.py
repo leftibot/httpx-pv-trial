@@ -100,7 +100,7 @@ class ASGITransport(AsyncBaseTransport):
         self,
         request: Request,
     ) -> Response:
-        assert isinstance(request.stream, AsyncByteStream)
+        assert isinstance(request.stream, AsyncByteStream)  # noqa: S101 (invariant)
 
         # ASGI scope.
         scope = {

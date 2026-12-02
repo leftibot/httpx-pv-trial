@@ -293,7 +293,8 @@ def validate_auth(
         return None
 
     username, password = value
-    if password == "-":  # pragma: no cover
+    # "-" asks for the password at a prompt; it is not a password itself.
+    if password == "-":  # pragma: no cover  # noqa: S105
         password = click.prompt("Password", hide_input=True)
     return (username, password)
 

@@ -470,7 +470,7 @@ class Request:
         Read and return the request content.
         """
         if not hasattr(self, "_content"):
-            assert isinstance(self.stream, typing.Iterable)
+            assert isinstance(self.stream, typing.Iterable)  # noqa: S101 (invariant)
             self._content = b"".join(self.stream)
             if not isinstance(self.stream, ByteStream):
                 # If a streaming request has been read entirely into memory, then
@@ -484,7 +484,7 @@ class Request:
         Read and return the request content.
         """
         if not hasattr(self, "_content"):
-            assert isinstance(self.stream, typing.AsyncIterable)
+            assert isinstance(self.stream, typing.AsyncIterable)  # noqa: S101 (invariant)
             self._content = b"".join([part async for part in self.stream])
             if not isinstance(self.stream, ByteStream):
                 # If a streaming request has been read entirely into memory, then

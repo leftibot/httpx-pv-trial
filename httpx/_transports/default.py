@@ -231,7 +231,7 @@ class HTTPTransport(BaseTransport):
         self,
         request: Request,
     ) -> Response:
-        assert isinstance(request.stream, SyncByteStream)
+        assert isinstance(request.stream, SyncByteStream)  # noqa: S101 (invariant)
         import httpcore
 
         req = httpcore.Request(
@@ -249,7 +249,7 @@ class HTTPTransport(BaseTransport):
         with map_httpcore_exceptions():
             resp = self._pool.handle_request(req)
 
-        assert isinstance(resp.stream, typing.Iterable)
+        assert isinstance(resp.stream, typing.Iterable)  # noqa: S101 (invariant)
 
         return Response(
             status_code=resp.status,
@@ -375,7 +375,7 @@ class AsyncHTTPTransport(AsyncBaseTransport):
         self,
         request: Request,
     ) -> Response:
-        assert isinstance(request.stream, AsyncByteStream)
+        assert isinstance(request.stream, AsyncByteStream)  # noqa: S101 (invariant)
         import httpcore
 
         req = httpcore.Request(
@@ -393,7 +393,7 @@ class AsyncHTTPTransport(AsyncBaseTransport):
         with map_httpcore_exceptions():
             resp = await self._pool.handle_async_request(req)
 
-        assert isinstance(resp.stream, typing.AsyncIterable)
+        assert isinstance(resp.stream, typing.AsyncIterable)  # noqa: S101 (invariant)
 
         return Response(
             status_code=resp.status,

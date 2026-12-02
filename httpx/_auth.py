@@ -232,7 +232,7 @@ class DigestAuth(Auth):
         scheme, _, fields = auth_header.partition(" ")
 
         # This method should only ever have been called with a Digest auth header.
-        assert scheme.lower() == "digest"
+        assert scheme.lower() == "digest"  # noqa: S101 (invariant)
 
         header_dict: dict[str, str] = {}
         for field in parse_http_list(fields):
@@ -306,7 +306,7 @@ class DigestAuth(Auth):
         s += time.ctime().encode()
         s += os.urandom(8)
 
-        return hashlib.sha1(s).hexdigest()[:16].encode()
+        return hashlib.sha1(s, usedforsecurity=False).hexdigest()[:16].encode()
 
     def _get_header_value(self, header_fields: dict[str, bytes]) -> str:
         NON_QUOTED_FIELDS = ("algorithm", "qop", "nc")

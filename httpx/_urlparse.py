@@ -296,7 +296,7 @@ def urlparse(url: str = "", **kwargs: str | None) -> ParseResult:
 
     # The URL_REGEX will always match, but may have empty components.
     url_match = URL_REGEX.match(url)
-    assert url_match is not None
+    assert url_match is not None  # noqa: S101 (invariant)
     url_dict = url_match.groupdict()
 
     # * 'scheme', 'authority', and 'path' may be empty strings.
@@ -312,7 +312,7 @@ def urlparse(url: str = "", **kwargs: str | None) -> ParseResult:
 
     # The AUTHORITY_REGEX will always match, but may have empty components.
     authority_match = AUTHORITY_REGEX.match(authority)
-    assert authority_match is not None
+    assert authority_match is not None  # noqa: S101 (invariant)
     authority_dict = authority_match.groupdict()
 
     # * 'userinfo' and 'host' may be empty strings.

@@ -96,13 +96,18 @@ pattern = 'src="(docs/img/.*?)"'
 replacement = 'src="https://raw.githubusercontent.com/encode/httpx/master/\1"'
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "B", "PIE", "PGH"]
+select = ["E", "F", "I", "B", "PIE", "PGH", "S"]
 
 [tool.ruff.lint.isort]
 combine-as-imports = true
 
 [tool.ruff.lint.per-file-ignores]
 "__init__.py" = ["F403", "F405"]
+# Tests assert (S101), use made-up credentials (S105, S106) and pickle httpx's
+# own objects to check they round-trip (S301).
+"tests/**" = ["S101", "S105", "S106", "S301"]
+# A fuzz target's assert is the property it checks.
+"fuzz/**" = ["S101"]
 
 [tool.mypy]
 ignore_missing_imports = true
