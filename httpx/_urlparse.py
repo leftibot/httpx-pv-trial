@@ -383,7 +383,12 @@ def encode_host(host: str) -> str:
         #
         # reg-name    = *( unreserved / pct-encoded / sub-delims )
         WHATWG_SAFE = '"`{}%|\\'
-        return quote(host.lower(), safe=SUB_DELIMS + WHATWG_SAFE)
+        quoted = quote(host.lower(), safe=SUB_DELIMS + WHATWG_SAFE)
+        # Lowercasing must not reach the hex digits of '%xx' escapes, which are
+        # normalized to uppercase, so that normalizing a host twice gives the
+        # same result as normalizing it once.
+        # See: https://www.rfc-editor.org/rfc/rfc3986#section-6.2.2.1
+        return PERCENT_ENCODED_REGEX.sub(lambda match: match.group(0).upper(), quoted)
 
     # IDNA hostnames
     try:

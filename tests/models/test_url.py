@@ -229,6 +229,15 @@ def test_url_percent_escape_host():
     assert url.host == "exam%20le.com"
 
 
+def test_url_percent_escape_host_normalization_is_stable():
+    # Lowercasing the host must not lowercase the hex digits of the escapes it
+    # adds, or a URL would not equal the URL parsed from its own string.
+    url = httpx.URL("https://Exam[ple.org/")
+    assert url.host == "exam%5Bple.org"
+    assert httpx.URL(str(url)) == url
+    assert httpx.URL("https://exam%5bple.org/").host == "exam%5Bple.org"
+
+
 def test_url_ipv4_like_host():
     """rare host names used to quality as IPv4"""
     url = httpx.URL("https://023b76x43144/")
