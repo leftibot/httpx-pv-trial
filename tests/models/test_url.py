@@ -967,3 +967,12 @@ def test_url_non_printing_character_in_component_reports_the_first_position():
 def test_url_half_bracketed_ipv6_host_is_invalid(host):
     with pytest.raises(httpx.InvalidURL):
         httpx.URL("http://example.com/").copy_with(host=host)
+
+
+def test_url_at_the_length_limit_is_allowed():
+    from httpx._urlparse import MAX_URL_LENGTH
+
+    prefix = "https://www.example.com/"
+    url = prefix + "x" * (MAX_URL_LENGTH - len(prefix))
+    assert len(url) == MAX_URL_LENGTH
+    assert str(httpx.URL(url)) == url
