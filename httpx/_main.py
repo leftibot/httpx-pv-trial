@@ -280,8 +280,8 @@ def validate_json(
 
     try:
         return json.loads(value)
-    except json.JSONDecodeError:  # pragma: no cover
-        raise click.BadParameter("Not valid JSON")
+    except json.JSONDecodeError as exc:  # pragma: no cover
+        raise click.BadParameter("Not valid JSON") from exc
 
 
 def validate_auth(
@@ -293,7 +293,8 @@ def validate_auth(
         return None
 
     username, password = value
-    if password == "-":  # pragma: no cover
+    # "-" asks for the password at a prompt; it is not a password itself.
+    if password == "-":  # pragma: no cover  # noqa: S105
         password = click.prompt("Password", hide_input=True)
     return (username, password)
 
@@ -483,7 +484,7 @@ def main(
                 params=list(params),
                 content=content,
                 data=dict(data),
-                files=files,  # type: ignore
+                files=files,  # type: ignore[arg-type]
                 json=json,
                 headers=headers,
                 cookies=dict(cookies),

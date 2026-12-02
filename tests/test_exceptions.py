@@ -61,3 +61,43 @@ def test_request_attribute() -> None:
     request = httpx.Request("GET", "https://www.example.com")
     exc = httpx.ReadTimeout("Read operation timed out", request=request)
     assert exc.request == request
+
+
+def test_httpcore_exception_mapping_keeps_most_specific() -> None:
+    """
+    An exception matching several mapped classes maps to the most specific one,
+    whatever the order the classes are tried in.
+    """
+    from httpx._transports.default import map_httpcore_exceptions
+
+    class ReadTimeoutAndNetworkError(httpcore.ReadTimeout, httpcore.NetworkError):
+        pass
+
+    with pytest.raises(httpx.ReadTimeout):
+        with map_httpcore_exceptions():
+            raise ReadTimeoutAndNetworkError("timed out")
+
+
+def test_response_streams_close_without_underlying_close() -> None:
+    """
+    Closing a response stream whose httpcore stream has no close method is a no-op.
+    """
+    from httpx._transports.default import ResponseStream
+
+    stream = ResponseStream([b"Hello"])
+    assert list(stream) == [b"Hello"]
+    stream.close()
+
+
+@pytest.mark.anyio
+async def test_async_response_streams_close_without_underlying_close() -> None:
+    from httpx._transports.default import AsyncResponseStream
+
+    class Body:
+        # Iterable, but without the `aclose` an async generator would have.
+        async def __aiter__(self) -> typing.AsyncIterator[bytes]:
+            yield b"Hello"
+
+    stream = AsyncResponseStream(Body())
+    assert [part async for part in stream] == [b"Hello"]
+    await stream.aclose()

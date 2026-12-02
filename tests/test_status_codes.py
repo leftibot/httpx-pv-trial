@@ -16,7 +16,7 @@ def test_status_code_phrase_lookup():
 
 
 def test_lowercase_status_code():
-    assert httpx.codes.not_found == 404  # type: ignore
+    assert httpx.codes.not_found == 404  # type: ignore[attr-defined]
 
 
 def test_reason_phrase_for_status_code():

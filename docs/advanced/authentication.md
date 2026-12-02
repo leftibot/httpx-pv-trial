@@ -28,7 +28,7 @@ HTTP basic authentication is an unencrypted authentication scheme that uses a si
 
 ## Digest authentication
 
-HTTP digest authentication is a challenge-response authentication scheme. Unlike basic authentication it provides encryption, and can be used over unencrypted `http` connections. It requires an additional round-trip in order to negotiate the authentication. 
+HTTP digest authentication is a challenge-response authentication scheme. Unlike basic authentication it provides encryption, and can be used over unencrypted `http` connections. It requires an additional round-trip in order to negotiate the authentication.
 
 ```pycon
 >>> auth = httpx.DigestAuth(username="olivia", password="secret")
@@ -42,13 +42,13 @@ HTTP digest authentication is a challenge-response authentication scheme. Unlike
 
 ## NetRC authentication
 
-HTTPX can be configured to use [a `.netrc` config file](https://everything.curl.dev/usingcurl/netrc) for authentication.
+HTTPX can be configured to use [a `.netrc` config file](https://everything.curl.dev/usingcurl/netrc.html) for authentication.
 
 The `.netrc` config file allows authentication credentials to be associated with specified hosts. When a request is made to a host that is found in the netrc file, the username and password will be included using HTTP basic authentication.
 
 Example `.netrc` file:
 
-```
+```text
 machine example.org
 login example-username
 password example-password

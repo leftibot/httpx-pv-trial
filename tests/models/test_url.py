@@ -60,6 +60,14 @@ def test_url_no_scheme():
     assert url.path == "/"
 
 
+@pytest.mark.parametrize("url", [":", ":path", ":R:", ":/path"])
+def test_url_leading_colon_is_not_an_empty_scheme(url):
+    # Without "://" after it, a leading ":" does not end an empty scheme: it
+    # starts the path, which a relative URL's path may not.
+    with pytest.raises(httpx.InvalidURL):
+        httpx.URL(url)
+
+
 def test_url_no_authority():
     url = httpx.URL("http://")
     assert url.scheme == "http"
@@ -229,6 +237,26 @@ def test_url_percent_escape_host():
     assert url.host == "exam%20le.com"
 
 
+def test_url_percent_escape_host_normalization_is_stable():
+    # Lowercasing the host must not lowercase the hex digits of the escapes it
+    # adds, or a URL would not equal the URL parsed from its own string.
+    url = httpx.URL("https://Exam[ple.org/")
+    assert url.host == "exam%5Bple.org"
+    assert httpx.URL(str(url)) == url
+    assert httpx.URL("https://exam%5bple.org/").host == "exam%5Bple.org"
+
+
+def test_url_without_authority_path_starting_with_double_slash():
+    # Dot-segment removal leaves "//evil.com/x" as the path of a URL with no
+    # host: its string form must not turn that path into a host.
+    url = httpx.URL("http:/..//evil.com/x")
+    assert url.host == ""
+    assert url.path == "//evil.com/x"
+    assert str(url) == "http:/.//evil.com/x"
+    assert httpx.URL(str(url)) == url
+    assert httpx.URL(str(url)).host == ""
+
+
 def test_url_ipv4_like_host():
     """rare host names used to quality as IPv4"""
     url = httpx.URL("https://023b76x43144/")
@@ -247,6 +275,24 @@ def test_url_normalized_port():
     # If the port matches the scheme default it is normalized to None.
     url = httpx.URL("https://example.com:443/")
     assert url.port is None
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "HTTPS://example.com:443/",
+        "HTTP://example.com:80/",
+        "ftp://example.com:21/",
+        "ws://example.com:80/",
+        "wss://example.com:443/",
+        "WSS://example.com:443/",
+    ],
+)
+def test_url_default_port_is_dropped_whatever_the_scheme_case(url):
+    # Schemes are case-insensitive, so the default port is dropped for "HTTPS"
+    # as it is for "https".
+    assert httpx.URL(url).port is None
+    assert httpx.URL(url) == httpx.URL(url.lower())
 
 
 def test_url_invalid_port():
@@ -464,7 +510,7 @@ def test_url_invalid_type():
         pass
 
     with pytest.raises(TypeError):
-        httpx.URL(ExternalURLClass())  # type: ignore
+        httpx.URL(ExternalURLClass())  # type: ignore[arg-type]
 
 
 def test_url_with_invalid_component():
@@ -861,3 +907,72 @@ def test_ipv6_url_copy_with_host(url_str, new_host):
     assert url.host == "::ffff:192.168.0.1"
     assert url.netloc == b"[::ffff:192.168.0.1]:1234"
     assert str(url) == "http://[::ffff:192.168.0.1]:1234"
+
+
+# The tests below were written from the mutants mutmut left alive in
+# httpx/_urlparse.py: each pins a behaviour no test checked.
+
+
+def test_url_component_at_the_length_limit_is_allowed():
+    from httpx._urlparse import MAX_URL_LENGTH
+
+    path = "/" + "x" * (MAX_URL_LENGTH - 1)
+    assert httpx.URL("https://www.example.com", path=path).path == path
+
+
+def test_url_non_printing_character_reports_the_first_position():
+    with pytest.raises(httpx.InvalidURL) as exc:
+        httpx.URL("https://www.example.com/\n/\n")
+    assert str(exc.value) == (
+        "Invalid non-printable ASCII character in URL, '\\n' at position 24."
+    )
+
+
+def test_url_copy_with_keeps_the_fragment():
+    url = httpx.URL("https://example.com/path#section")
+    assert url.copy_with(path="/other").fragment == "section"
+
+
+def test_url_copy_with_port_none_drops_the_port():
+    url = httpx.URL("https://example.com:8080/")
+    assert url.copy_with(port=None) == httpx.URL("https://example.com/")
+
+
+def test_url_copy_with_username_or_password_alone():
+    url = httpx.URL("https://example.com/")
+    with_username = url.copy_with(username="user")
+    assert (with_username.username, with_username.password) == ("user", "")
+    with_password = url.copy_with(password="secret")
+    assert (with_password.username, with_password.password) == ("", "secret")
+
+
+def test_url_copy_with_empty_components():
+    url = httpx.URL("https://user:pw@example.com:8080/path?query#frag")
+    assert url.copy_with(raw_path=b"").raw_path == b"/"
+    assert url.copy_with(netloc=b"").host == ""
+    assert url.copy_with(host="").host == ""
+
+
+def test_url_whitespace_only_fragment_is_escaped():
+    assert str(httpx.URL("https://example.com/# ")) == "https://example.com/#%20"
+
+
+def test_url_non_printing_character_in_component_reports_the_first_position():
+    with pytest.raises(httpx.InvalidURL) as exc:
+        httpx.URL("https://www.example.com", path="/\n/\n")
+    assert str(exc.value).endswith("'\\n' at position 1.")
+
+
+@pytest.mark.parametrize("host", ["::1]", "[::1"])
+def test_url_half_bracketed_ipv6_host_is_invalid(host):
+    with pytest.raises(httpx.InvalidURL):
+        httpx.URL("http://example.com/").copy_with(host=host)
+
+
+def test_url_at_the_length_limit_is_allowed():
+    from httpx._urlparse import MAX_URL_LENGTH
+
+    prefix = "https://www.example.com/"
+    url = prefix + "x" * (MAX_URL_LENGTH - len(prefix))
+    assert len(url) == MAX_URL_LENGTH
+    assert str(httpx.URL(url)) == url

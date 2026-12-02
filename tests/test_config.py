@@ -182,3 +182,8 @@ def test_proxy_with_auth_from_url():
 def test_invalid_proxy_scheme():
     with pytest.raises(ValueError):
         httpx.Proxy("invalid://example.com")
+
+
+def test_timeout_instance_with_other_parameters():
+    with pytest.raises(TypeError):
+        httpx.Timeout(httpx.Timeout(5.0), connect=1.0)

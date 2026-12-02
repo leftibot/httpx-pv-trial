@@ -111,7 +111,9 @@ URL_REGEX = re.compile(
         r"(?:\?(?P<query>{query}))?"
         r"(?:#(?P<fragment>{fragment}))?"
     ).format(
-        scheme="([a-zA-Z][a-zA-Z0-9+.-]*)?",
+        # A scheme, or none at all only before "://" (as in "://example.com"):
+        # a lone leading ":" is part of the path, not an empty scheme.
+        scheme="[a-zA-Z][a-zA-Z0-9+.-]*|(?=://)",
         authority="[^/?#]*",
         path="[^?#]*",
         query="[^#]*",
@@ -199,11 +201,18 @@ class ParseResult(typing.NamedTuple):
 
     def __str__(self) -> str:
         authority = self.authority
+        path = self.path
+        if not authority and path.startswith("//"):
+            # Dot-segment removal can leave a path starting with "//" in a URL
+            # with no authority, which would read back as an authority. Mark
+            # it as a path, as the WHATWG URL serializer does.
+            # See: https://url.spec.whatwg.org/#url-serializing
+            path = "/." + path
         return "".join(
             [
                 f"{self.scheme}:" if self.scheme else "",
                 f"//{authority}" if authority else "",
-                self.path,
+                path,
                 f"?{self.query}" if self.query is not None else "",
                 f"#{self.fragment}" if self.fragment is not None else "",
             ]
@@ -287,7 +296,7 @@ def urlparse(url: str = "", **kwargs: str | None) -> ParseResult:
 
     # The URL_REGEX will always match, but may have empty components.
     url_match = URL_REGEX.match(url)
-    assert url_match is not None
+    assert url_match is not None  # noqa: S101 (invariant)
     url_dict = url_match.groupdict()
 
     # * 'scheme', 'authority', and 'path' may be empty strings.
@@ -303,7 +312,7 @@ def urlparse(url: str = "", **kwargs: str | None) -> ParseResult:
 
     # The AUTHORITY_REGEX will always match, but may have empty components.
     authority_match = AUTHORITY_REGEX.match(authority)
-    assert authority_match is not None
+    assert authority_match is not None  # noqa: S101 (invariant)
     authority_dict = authority_match.groupdict()
 
     # * 'userinfo' and 'host' may be empty strings.
@@ -318,7 +327,7 @@ def urlparse(url: str = "", **kwargs: str | None) -> ParseResult:
     parsed_scheme: str = scheme.lower()
     parsed_userinfo: str = quote(userinfo, safe=USERINFO_SAFE)
     parsed_host: str = encode_host(host)
-    parsed_port: int | None = normalize_port(port, scheme)
+    parsed_port: int | None = normalize_port(port, parsed_scheme)
 
     has_scheme = parsed_scheme != ""
     has_authority = (
@@ -357,8 +366,8 @@ def encode_host(host: str) -> str:
         # IPv4address = dec-octet "." dec-octet "." dec-octet "." dec-octet
         try:
             ipaddress.IPv4Address(host)
-        except ipaddress.AddressValueError:
-            raise InvalidURL(f"Invalid IPv4 address: {host!r}")
+        except ipaddress.AddressValueError as exc:
+            raise InvalidURL(f"Invalid IPv4 address: {host!r}") from exc
         return host
 
     elif IPv6_STYLE_HOSTNAME.match(host):
@@ -372,8 +381,8 @@ def encode_host(host: str) -> str:
         # square bracket characters are allowed in the URI syntax."
         try:
             ipaddress.IPv6Address(host[1:-1])
-        except ipaddress.AddressValueError:
-            raise InvalidURL(f"Invalid IPv6 address: {host!r}")
+        except ipaddress.AddressValueError as exc:
+            raise InvalidURL(f"Invalid IPv6 address: {host!r}") from exc
         return host[1:-1]
 
     elif host.isascii():
@@ -383,13 +392,18 @@ def encode_host(host: str) -> str:
         #
         # reg-name    = *( unreserved / pct-encoded / sub-delims )
         WHATWG_SAFE = '"`{}%|\\'
-        return quote(host.lower(), safe=SUB_DELIMS + WHATWG_SAFE)
+        quoted = quote(host.lower(), safe=SUB_DELIMS + WHATWG_SAFE)
+        # Lowercasing must not reach the hex digits of '%xx' escapes, which are
+        # normalized to uppercase, so that normalizing a host twice gives the
+        # same result as normalizing it once.
+        # See: https://www.rfc-editor.org/rfc/rfc3986#section-6.2.2.1
+        return PERCENT_ENCODED_REGEX.sub(lambda match: match.group(0).upper(), quoted)
 
     # IDNA hostnames
     try:
         return idna.encode(host.lower()).decode("ascii")
-    except idna.IDNAError:
-        raise InvalidURL(f"Invalid IDNA hostname: {host!r}")
+    except idna.IDNAError as exc:
+        raise InvalidURL(f"Invalid IDNA hostname: {host!r}") from exc
 
 
 def normalize_port(port: str | int | None, scheme: str) -> int | None:
@@ -407,8 +421,8 @@ def normalize_port(port: str | int | None, scheme: str) -> int | None:
 
     try:
         port_as_int = int(port)
-    except ValueError:
-        raise InvalidURL(f"Invalid port: {port!r}")
+    except ValueError as exc:
+        raise InvalidURL(f"Invalid port: {port!r}") from exc
 
     # See https://url.spec.whatwg.org/#url-miscellaneous
     default_port = {"ftp": 21, "http": 80, "https": 443, "ws": 80, "wss": 443}.get(

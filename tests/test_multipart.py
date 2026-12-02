@@ -79,6 +79,7 @@ def test_multipart_explicit_boundary(header: str) -> None:
 @pytest.mark.parametrize(
     "header",
     [
+        "multipart/form-data",
         "multipart/form-data; charset=utf-8",
         "multipart/form-data; charset=utf-8; ",
     ],
@@ -368,7 +369,7 @@ def test_multipart_encode_files_raises_exception_with_StringIO_content() -> None
     url = "https://www.example.com"
     files = {"file": ("test.txt", io.StringIO("content"), "text/plain")}
     with pytest.raises(TypeError):
-        httpx.Request("POST", url, data={}, files=files)  # type: ignore
+        httpx.Request("POST", url, data={}, files=files)  # type: ignore[arg-type]
 
 
 def test_multipart_encode_files_raises_exception_with_text_mode_file() -> None:
@@ -376,7 +377,17 @@ def test_multipart_encode_files_raises_exception_with_text_mode_file() -> None:
     with tempfile.TemporaryFile(mode="w") as upload:
         files = {"file": ("test.txt", upload, "text/plain")}
         with pytest.raises(TypeError):
-            httpx.Request("POST", url, data={}, files=files)  # type: ignore
+            httpx.Request("POST", url, data={}, files=files)  # type: ignore[arg-type]
+
+
+def test_multipart_encode_files_raises_exception_with_wrapped_text_mode_file() -> None:
+    # NamedTemporaryFile wraps the file object (as TemporaryFile does on
+    # Windows), so it is not an io.TextIOBase itself.
+    url = "https://www.example.com"
+    with tempfile.NamedTemporaryFile(mode="w+") as upload:
+        files = {"file": ("test.txt", upload, "text/plain")}
+        with pytest.raises(TypeError):
+            httpx.Request("POST", url, data={}, files=files)  # type: ignore[arg-type]
 
 
 def test_multipart_encode_non_seekable_filelike() -> None:
@@ -467,3 +478,33 @@ class TestHeaderParamHTML5Formatting:
         files = {"upload": (filename, b"<file content>")}
         request = httpx.Request("GET", "https://www.example.com", files=files)
         assert expected in request.read()
+
+
+def test_multipart_encode_filelike_without_seek() -> None:
+    """
+    A file-like object without a `seek` method is read from where it is.
+    """
+
+    class ReadOnly:
+        def __init__(self, content: bytes) -> None:
+            self._content = content
+
+        def read(self, size: int = -1) -> bytes:
+            content, self._content = self._content, b""
+            return content
+
+    url = "https://www.example.com/"
+    headers = {"Content-Type": "multipart/form-data; boundary=BOUNDARY"}
+    files: typing.Any = {"file": ("upload.txt", ReadOnly(b"Hello"), "text/plain")}
+
+    request = httpx.Request("POST", url, headers=headers, files=files)
+    request.read()
+
+    assert request.content == (
+        b"--BOUNDARY\r\n"
+        b'Content-Disposition: form-data; name="file"; filename="upload.txt"\r\n'
+        b"Content-Type: text/plain\r\n"
+        b"\r\n"
+        b"Hello\r\n"
+        b"--BOUNDARY--\r\n"
+    )

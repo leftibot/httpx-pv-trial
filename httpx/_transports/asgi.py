@@ -100,7 +100,7 @@ class ASGITransport(AsyncBaseTransport):
         self,
         request: Request,
     ) -> Response:
-        assert isinstance(request.stream, AsyncByteStream)
+        assert isinstance(request.stream, AsyncByteStream)  # noqa: S101 (invariant)
 
         # ASGI scope.
         scope = {
@@ -149,14 +149,16 @@ class ASGITransport(AsyncBaseTransport):
             nonlocal status_code, response_headers, response_started
 
             if message["type"] == "http.response.start":
-                assert not response_started
+                if response_started:
+                    raise RuntimeError("ASGI app started the response twice.")
 
                 status_code = message["status"]
                 response_headers = message.get("headers", [])
                 response_started = True
 
             elif message["type"] == "http.response.body":
-                assert not response_complete.is_set()
+                if response_complete.is_set():
+                    raise RuntimeError("ASGI app sent a body after the response ended.")
                 body = message.get("body", b"")
                 more_body = message.get("more_body", False)
 
@@ -168,7 +170,7 @@ class ASGITransport(AsyncBaseTransport):
 
         try:
             await self.app(scope, receive, send)
-        except Exception:  # noqa: PIE-786
+        except Exception:
             if self.raise_app_exceptions:
                 raise
 
@@ -178,9 +180,10 @@ class ASGITransport(AsyncBaseTransport):
             if response_headers is None:
                 response_headers = {}
 
-        assert response_complete.is_set()
-        assert status_code is not None
-        assert response_headers is not None
+        if not response_complete.is_set():
+            raise RuntimeError("ASGI app returned without completing the response.")
+        if status_code is None or response_headers is None:
+            raise RuntimeError("ASGI app sent a body without starting the response.")
 
         stream = ASGIResponseStream(body_parts)
 

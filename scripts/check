@@ -1,14 +1,21 @@
 #!/bin/sh -e
 
 export PREFIX=""
-if [ -d 'venv' ] ; then
+if [ -d 'venv' ]; then
     export PREFIX="venv/bin/"
 fi
-export SOURCE_FILES="httpx tests"
+# The files to check, as the positional parameters (sh has no arrays).
+set -- httpx tests fuzz
 
 set -x
 
 ./scripts/sync-version
-${PREFIX}ruff format $SOURCE_FILES --diff
-${PREFIX}mypy $SOURCE_FILES
-${PREFIX}ruff check $SOURCE_FILES
+${PREFIX}ruff format "$@" --diff
+${PREFIX}mypy "$@"
+${PREFIX}ruff check "$@"
+# Function length and complexity; whitelizard.txt lists the baseline.
+${PREFIX}lizard --languages python --length 60 --warnings_only httpx fuzz
+${PREFIX}shellcheck scripts/* tests/scripts/*.bats
+${PREFIX}shfmt --indent 4 --diff scripts tests/scripts
+${PREFIX}actionlint -shellcheck "${PREFIX}shellcheck"
+${PREFIX}zizmor --offline .github/workflows

@@ -675,7 +675,7 @@ class Client(BaseClient):
 
         if http2:
             try:
-                import h2  # noqa
+                import h2  # noqa: F401
             except ImportError:  # pragma: no cover
                 raise ImportError(
                     "Using http2=True, but the 'h2' package is not installed. "
@@ -1013,7 +1013,10 @@ class Client(BaseClient):
         with request_context(request=request):
             response = transport.handle_request(request)
 
-        assert isinstance(response.stream, SyncByteStream)
+        if not isinstance(response.stream, SyncByteStream):
+            raise RuntimeError(
+                "The transport returned an async response to a sync Client instance."
+            )
 
         response.request = request
         response.stream = BoundSyncStream(
@@ -1389,7 +1392,7 @@ class AsyncClient(BaseClient):
 
         if http2:
             try:
-                import h2  # noqa
+                import h2  # noqa: F401
             except ImportError:  # pragma: no cover
                 raise ImportError(
                     "Using http2=True, but the 'h2' package is not installed. "
@@ -1729,7 +1732,10 @@ class AsyncClient(BaseClient):
         with request_context(request=request):
             response = await transport.handle_async_request(request)
 
-        assert isinstance(response.stream, AsyncByteStream)
+        if not isinstance(response.stream, AsyncByteStream):
+            raise RuntimeError(
+                "The transport returned a sync response to an AsyncClient instance."
+            )
         response.request = request
         response.stream = BoundAsyncStream(
             response.stream, response=response, start=start

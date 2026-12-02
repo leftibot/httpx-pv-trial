@@ -107,7 +107,7 @@ To find out about tools that integrate with HTTPX, see [Third Party Packages](th
 The HTTPX project relies on these excellent libraries:
 
 * `httpcore` - The underlying transport implementation for `httpx`.
-  * `h11` - HTTP/1.1 support.
+    * `h11` - HTTP/1.1 support.
 * `certifi` - SSL certificates.
 * `idna` - Internationalized domain name support.
 * `sniffio` - Async library autodetection.
@@ -145,6 +145,4 @@ To include the optional brotli and zstandard decoders support, use:
 $ pip install httpx[brotli,zstd]
 ```
 
-HTTPX requires Python 3.9+
-
-[sync-support]: https://github.com/encode/httpx/issues/572
+HTTPX requires Python 3.10+

@@ -219,7 +219,7 @@ Note, however, that HTTPS requests will only succeed to the host specified
 in the SSL/TLS certificate we generated, HTTPS requests to other hosts will
 raise an error like:
 
-```
+```text
 ssl.SSLCertVerificationError: [SSL: CERTIFICATE_VERIFY_FAILED] certificate
 verify failed: Hostname mismatch, certificate is not valid for
 'duckduckgo.com'. (_ssl.c:1108)

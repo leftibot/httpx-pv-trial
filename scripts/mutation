@@ -1,0 +1,27 @@
+#!/bin/sh -e
+
+# Mutation-test the URL parser (httpx/_urlparse.py, settings in
+# pyproject.toml) and fail when more mutants survive than the known
+# equivalent ones. httpx must not be installed in the environment (an
+# editable install would shadow mutmut's mutated copy).
+
+export PREFIX=""
+if [ -d 'venv' ]; then
+    export PREFIX="venv/bin/"
+fi
+# The mutants that survive because they change nothing observable; each is
+# listed in the commit that added this gate. Lower it as they are removed.
+MAX_SURVIVORS=10
+
+set -x
+
+${PREFIX}mutmut run --max-children 4
+survivors=$(${PREFIX}mutmut results | grep -c ': survived$' || true)
+${PREFIX}mutmut results
+
+set +x
+echo "Surviving mutants: $survivors (at most $MAX_SURVIVORS)"
+if [ "$survivors" -gt "$MAX_SURVIVORS" ]; then
+    echo "New surviving mutants: add tests that tell them apart."
+    exit 1
+fi

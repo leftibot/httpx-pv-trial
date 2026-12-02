@@ -30,7 +30,7 @@ except ImportError:  # pragma: no cover
 try:
     import zstandard
 except ImportError:  # pragma: no cover
-    zstandard = None  # type: ignore
+    zstandard = None  # type: ignore[assignment]
 
 
 class ContentDecoder:
@@ -178,7 +178,7 @@ class ZStandardDecoder(ContentDecoder):
         self.seen_data = False
 
     def decode(self, data: bytes) -> bytes:
-        assert zstandard is not None
+        assert zstandard is not None  # noqa: S101 (invariant)
         self.seen_data = True
         output = io.BytesIO()
         try:

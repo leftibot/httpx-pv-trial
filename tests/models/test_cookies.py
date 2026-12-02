@@ -96,3 +96,31 @@ def test_cookies_repr():
         "<Cookies[<Cookie foo=bar for http://blah.com />,"
         " <Cookie fizz=buzz for http://hello.com />]>"
     )
+
+
+def test_cookies_get_filters_by_domain_and_path():
+    cookies = httpx.Cookies()
+    cookies.set("name", "com-root", domain="example.com", path="/")
+    cookies.set("name", "org-sub", domain="example.org", path="/sub")
+
+    assert cookies.get("name", domain="example.org") == "org-sub"
+    assert cookies.get("name", domain="example.com", path="/") == "com-root"
+    assert cookies.get("name", domain="example.org", path="/") is None
+
+
+def test_cookies_clear_all():
+    cookies = httpx.Cookies()
+    cookies.set("a", "1", domain="example.com")
+    cookies.set("b", "2", domain="example.org")
+
+    cookies.clear()
+    assert len(cookies) == 0
+
+
+def test_cookies_clear_path_without_domain():
+    cookies = httpx.Cookies()
+    cookies.set("name", "value", domain="example.com", path="/")
+
+    with pytest.raises(ValueError):
+        cookies.clear(path="/")
+    assert len(cookies) == 1

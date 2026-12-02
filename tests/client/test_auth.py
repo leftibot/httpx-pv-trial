@@ -342,15 +342,15 @@ async def test_auth_invalid_type() -> None:
     with pytest.raises(TypeError):
         client = httpx.AsyncClient(
             transport=httpx.MockTransport(app),
-            auth="not a tuple, not a callable",  # type: ignore
+            auth="not a tuple, not a callable",  # type: ignore[arg-type]
         )
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(app)) as client:
         with pytest.raises(TypeError):
-            await client.get(auth="not a tuple, not a callable")  # type: ignore
+            await client.get(auth="not a tuple, not a callable")  # type: ignore[arg-type, call-arg]
 
         with pytest.raises(TypeError):
-            client.auth = "not a tuple, not a callable"  # type: ignore
+            client.auth = "not a tuple, not a callable"  # type: ignore[assignment]
 
 
 @pytest.mark.anyio
@@ -770,3 +770,22 @@ def test_sync_auth() -> None:
 
     assert response.status_code == 200
     assert response.json() == {"auth": "sync-auth"}
+
+
+@pytest.mark.anyio
+async def test_digest_auth_without_opaque() -> None:
+    # "opaque" is optional in the challenge; when absent it is not echoed back.
+    def app(request: httpx.Request) -> httpx.Response:
+        if "Authorization" not in request.headers:
+            challenge = 'Digest realm="httpx@example.org", nonce="abc", qop="auth"'
+            return httpx.Response(401, headers={"WWW-Authenticate": challenge})
+        return httpx.Response(200, json={"auth": request.headers["Authorization"]})
+
+    auth = httpx.DigestAuth(username="user", password="password123")
+    async with httpx.AsyncClient(transport=httpx.MockTransport(app)) as client:
+        response = await client.get("https://example.org/", auth=auth)
+
+    assert response.status_code == 200
+    authorization = typing.cast(typing.Dict[str, typing.Any], response.json())["auth"]
+    assert authorization.startswith("Digest ")
+    assert "opaque" not in authorization

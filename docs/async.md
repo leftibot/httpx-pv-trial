@@ -86,7 +86,7 @@ The async response streaming methods are:
 
 For situations when context block usage is not practical, it is possible to enter "manual mode" by sending a [`Request` instance](advanced/clients.md#request-instances) using `client.send(..., stream=True)`.
 
-Example in the context of forwarding the response to a streaming web endpoint with [Starlette](https://www.starlette.io):
+Example in the context of forwarding the response to a streaming web endpoint with [Starlette](https://starlette.dev):
 
 ```python
 import httpx
@@ -172,7 +172,6 @@ trio.run(main)
 !!! important
     The `trio` package must be installed to use the Trio backend.
 
-
 ### [AnyIO](https://github.com/agronholm/anyio)
 
 AnyIO is an [asynchronous networking and concurrency library](https://anyio.readthedocs.io/) that works on top of either `asyncio` or `trio`. It blends in with native libraries of your chosen backend (defaults to `asyncio`).
@@ -191,4 +190,4 @@ anyio.run(main, backend='trio')
 
 ## Calling into Python Web Apps
 
-For details on calling directly into ASGI applications, see [the `ASGITransport` docs](../advanced/transports#asgitransport).
+For details on calling directly into ASGI applications, see [the `ASGITransport` docs](advanced/transports.md#asgi-transport).

@@ -4,9 +4,10 @@ export PREFIX=""
 if [ -d 'venv' ]; then
     export PREFIX="venv/bin/"
 fi
-export SOURCE_FILES="httpx tests"
+# The files to check, as the positional parameters (sh has no arrays).
+set -- httpx tests fuzz
 
 set -x
 
-${PREFIX}ruff check --fix $SOURCE_FILES
-${PREFIX}ruff format $SOURCE_FILES
+${PREFIX}ruff check --fix "$@"
+${PREFIX}ruff format "$@"

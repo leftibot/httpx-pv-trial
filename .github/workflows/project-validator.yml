@@ -1,0 +1,42 @@
+---
+name: Project Validator
+
+on:
+  push:
+    branches: ["master", "pv-trial"]
+  pull_request:
+    branches: ["master", "version-*"]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: "Quality-gate score"
+    runs-on: "ubuntu-latest"
+    env:
+      # Raised as gates are put in place; the job fails below it.
+      MIN_COMPLETENESS: "95"
+    steps:
+      - uses: "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0"  # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: "Install project_validator"
+        run: pip install "git+https://github.com/cpp-best-practices/project_validator@1513bb09cc955eccc484be6bc046cb610d4a70f7"
+      - name: "Score the repository"
+        shell: bash
+        run: |
+          set -o pipefail
+          # project_validator exits 1 both when any check fails and when the
+          # score is below --min-completeness. The gate here is the floor: fail
+          # only when stderr says the floor was missed, or on a usage error (2).
+          status=0
+          python -m project_validator --offline --score \
+            --min-completeness "$MIN_COMPLETENESS" . 2> validator.err || status=$?
+          cat validator.err >&2
+          if [ "$status" -eq 2 ]; then exit 2; fi
+          if grep -q "score below its floor" validator.err; then exit 1; fi
+          if [ "$status" -ne 0 ] && [ "$status" -ne 1 ]; then exit "$status"; fi

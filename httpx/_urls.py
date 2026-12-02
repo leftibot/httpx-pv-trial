@@ -405,7 +405,7 @@ class URL:
         import collections
         import warnings
 
-        warnings.warn("URL.raw is deprecated.")
+        warnings.warn("URL.raw is deprecated.", stacklevel=2)
         RawURL = collections.namedtuple(
             "RawURL", ["raw_scheme", "raw_host", "port", "raw_path"]
         )
@@ -423,8 +423,10 @@ class QueryParams(typing.Mapping[str, str]):
     """
 
     def __init__(self, *args: QueryParamTypes | None, **kwargs: typing.Any) -> None:
-        assert len(args) < 2, "Too many arguments."
-        assert not (args and kwargs), "Cannot mix named and unnamed arguments."
+        if len(args) >= 2:
+            raise TypeError("Too many arguments.")
+        if args and kwargs:
+            raise TypeError("Cannot mix named and unnamed arguments.")
 
         value = args[0] if args else kwargs
 

@@ -1038,3 +1038,27 @@ def test_response_decode_text_using_explicit_encoding():
     assert response.reason_phrase == "OK"
     assert response.encoding == "cp1252"
     assert response.text == text
+
+
+def test_response_autodetect_encoding_accessed_before_read():
+    # Asking for the encoding before the body has been read must not pin it to
+    # the UTF-8 fallback: once the body is read, it is autodetected.
+    content = "Euro Currency: € abcdefghijklmnopqrstuvwxyz".encode("cp1252")
+    response = httpx.Response(
+        200,
+        stream=httpx.ByteStream(content),
+        headers={"Content-Type": "text/plain"},
+        default_encoding=autodetect,
+    )
+
+    assert response.encoding == "utf-8"
+    response.read()
+    assert response.encoding == "Windows-1252"
+    assert response.text == "Euro Currency: € abcdefghijklmnopqrstuvwxyz"
+
+
+def test_response_text_is_cached():
+    response = httpx.Response(200, content=b"Hello, world!")
+
+    assert response.text == "Hello, world!"
+    assert response.text is response.text

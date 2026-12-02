@@ -1,7 +1,7 @@
 HTTPX supports setting up [HTTP proxies](https://en.wikipedia.org/wiki/Proxy_server#Web_proxy_servers) via the `proxy` parameter to be passed on client initialization or top-level API functions like `httpx.get(..., proxy=...)`.
 
 <div align="center">
-    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Open_proxy_h2g2bob.svg/480px-Open_proxy_h2g2bob.svg.png"/>
+    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Open_proxy_h2g2bob.svg/500px-Open_proxy_h2g2bob.svg.png" alt="A client reaching the Internet through a proxy server"/>
     <figcaption><em>Diagram of how a proxy works (source: Wikipedia). The left hand side "Internet" blob may be your HTTPX client requesting <code>example.com</code> through a proxy.</em></figcaption>
 </div>
 
@@ -26,7 +26,7 @@ with httpx.Client(mounts=proxy_mounts) as client:
     ...
 ```
 
-For detailed information about proxy routing, see the [Routing](#routing) section.
+For detailed information about proxy routing, see the [Routing](transports.md#routing) section.
 
 !!! tip "Gotcha"
     In most cases, the proxy URL for the `https://` key _should_ use the `http://` scheme (that's not a typo!).

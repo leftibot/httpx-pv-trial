@@ -135,8 +135,8 @@ class WSGITransport(BaseTransport):
 
         stream = WSGIByteStream(result)
 
-        assert seen_status is not None
-        assert seen_response_headers is not None
+        if seen_status is None or seen_response_headers is None:
+            raise RuntimeError("WSGI app did not call start_response.")
         if seen_exc_info and seen_exc_info[0] and self.raise_app_exceptions:
             raise seen_exc_info[1]
 

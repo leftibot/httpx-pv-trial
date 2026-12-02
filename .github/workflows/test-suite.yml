@@ -3,9 +3,12 @@ name: Test Suite
 
 on:
   push:
-    branches: ["master"]
+    branches: ["master", "pv-trial"]
   pull_request:
     branches: ["master", "version-*"]
+
+permissions:
+  contents: read
 
 jobs:
   tests:
@@ -17,8 +20,10 @@ jobs:
         python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
 
     steps:
-      - uses: "actions/checkout@v4"
-      - uses: "actions/setup-python@v6"
+      - uses: "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"  # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: "actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1"  # v6.3.0
         with:
           python-version: "${{ matrix.python-version }}"
           allow-prereleases: true
@@ -32,3 +37,150 @@ jobs:
         run: "scripts/test"
       - name: "Enforce coverage"
         run: "scripts/coverage"
+
+  tests-other-os:
+    name: "Python ${{ matrix.python-version }} on ${{ matrix.os }}"
+    runs-on: "${{ matrix.os }}"
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ["macos-latest", "windows-latest"]
+        python-version: ["3.13"]
+
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - uses: "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"  # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: "actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1"  # v6.3.0
+        with:
+          python-version: "${{ matrix.python-version }}"
+      - name: "Install dependencies"
+        run: "scripts/install"
+      - name: "Run tests"
+        run: "scripts/test"
+
+  audit:
+    name: "Dependency audit"
+    runs-on: "ubuntu-latest"
+
+    steps:
+      - uses: "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"  # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: "actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1"  # v6.3.0
+        with:
+          python-version: "3.13"
+      - name: "Install dependencies"
+        run: "scripts/install"
+      - name: "Audit installed packages for known vulnerabilities"
+        run: "scripts/audit"
+
+  secrets:
+    name: "Secret scan"
+    runs-on: "ubuntu-latest"
+
+    env:
+      GITLEAKS_VERSION: "8.30.1"
+      GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+
+    steps:
+      - uses: "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"  # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: "Install gitleaks"
+        run: |
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfL -o "$archive" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archive}"
+          echo "${GITLEAKS_SHA256}  ${archive}" | sha256sum --check
+          tar -xzf "$archive" gitleaks
+      - name: "Scan the history for committed secrets"
+        run: "./gitleaks git --redact --exit-code 1 ."
+
+  docs-lint:
+    name: "Lint the docs"
+    runs-on: "ubuntu-latest"
+
+    steps:
+      - uses: "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"  # v4.4.0
+        with:
+          persist-credentials: false
+      - name: "Run markdownlint-cli2 (settings in .markdownlint-cli2.yaml)"
+        uses: "DavidAnson/markdownlint-cli2-action@3ce8f712b5d8f31acd8e201be6d97e3d2bb23eb7"  # v25.1.0
+        with:
+          globs: "docs/**/*.md"
+      - name: "Decode every image the docs use"
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q imagemagick
+          identify -regard-warnings docs/img/*
+      - name: "Check the links in the docs and README"
+        uses: "lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8"  # v2.9.0
+        with:
+          args: "--no-progress 'docs/**/*.md' README.md"
+
+  copy-paste:
+    name: "Copy-paste detection"
+    runs-on: "ubuntu-latest"
+
+    steps:
+      - uses: "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"  # v4.4.0
+        with:
+          persist-credentials: false
+      - name: "Install the Node tools (package-lock.json)"
+        run: "npm ci"
+      - name: "Run jscpd (settings and threshold in .jscpd.json)"
+        run: "npx jscpd"
+
+  script-tests:
+    name: "Script tests"
+    runs-on: "ubuntu-latest"
+
+    steps:
+      - uses: "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"  # v4.4.0
+        with:
+          persist-credentials: false
+      - name: "Install the Node tools (package-lock.json)"
+        run: "npm ci"
+      - name: "Run the bats tests of scripts/"
+        run: "npx bats tests/scripts"
+
+  mutation:
+    name: "Mutation testing (URL parser)"
+    runs-on: "ubuntu-latest"
+
+    steps:
+      - uses: "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"  # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: "actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1"  # v6.3.0
+        with:
+          python-version: "3.13"
+      - name: "Install dependencies"
+        run: |
+          scripts/install
+          # mutmut mutates a copy of httpx/: the installed one must not shadow it.
+          pip uninstall --yes httpx
+      - name: "Run mutmut"
+        run: "scripts/mutation"
+
+  fuzz:
+    name: "Fuzz"
+    runs-on: "ubuntu-latest"
+
+    steps:
+      - uses: "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"  # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: "actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1"  # v6.3.0
+        with:
+          python-version: "3.13"
+      - name: "Install dependencies"
+        run: "pip install -e '.[brotli,zstd]' atheris==3.1.0"
+      - name: "Run fuzz targets"
+        run: "scripts/fuzz 120"

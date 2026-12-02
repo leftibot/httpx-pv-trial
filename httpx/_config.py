@@ -48,7 +48,7 @@ def create_ssl_context(
             "Use `verify=ssl.create_default_context(cafile=...)` "
             "or `verify=ssl.create_default_context(capath=...)` instead."
         )
-        warnings.warn(message, DeprecationWarning)
+        warnings.warn(message, DeprecationWarning, stacklevel=2)
         if os.path.isdir(verify):
             return ssl.create_default_context(capath=verify)
         return ssl.create_default_context(cafile=verify)
@@ -60,7 +60,7 @@ def create_ssl_context(
             "`cert=...` is deprecated. Use `verify=<ssl_context>` instead,"
             "with `.load_cert_chain()` to configure the certificate chain."
         )
-        warnings.warn(message, DeprecationWarning)
+        warnings.warn(message, DeprecationWarning, stacklevel=2)
         if isinstance(cert, str):
             ctx.load_cert_chain(cert)
         else:
@@ -94,10 +94,11 @@ class Timeout:
     ) -> None:
         if isinstance(timeout, Timeout):
             # Passed as a single explicit Timeout.
-            assert connect is UNSET
-            assert read is UNSET
-            assert write is UNSET
-            assert pool is UNSET
+            if any(value is not UNSET for value in (connect, read, write, pool)):
+                raise TypeError(
+                    "Cannot pass 'connect', 'read', 'write' or 'pool' together "
+                    "with a Timeout instance."
+                )
             self.connect = timeout.connect  # type: typing.Optional[float]
             self.read = timeout.read  # type: typing.Optional[float]
             self.write = timeout.write  # type: typing.Optional[float]

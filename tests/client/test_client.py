@@ -460,3 +460,52 @@ def test_client_decode_text_using_explicit_encoding():
         assert response.reason_phrase == "OK"
         assert response.encoding == "ISO-8859-1"
         assert response.text == text
+
+
+def test_client_close_is_idempotent():
+    closed: list[str] = []
+
+    class Transport(httpx.BaseTransport):
+        def close(self) -> None:
+            closed.append("transport")
+
+    client = httpx.Client(transport=Transport())
+    client.close()
+    client.close()
+
+    assert closed == ["transport"]
+
+
+def test_client_with_disabled_mount():
+    # A mount of `None` disables a transport for those requests. Opening and
+    # closing the client must skip it.
+    with httpx.Client(
+        transport=httpx.MockTransport(hello_world),
+        mounts={"http://disabled.example.org": None},
+    ) as client:
+        assert client.get("http://example.com").status_code == 200
+
+    client = httpx.Client(
+        transport=httpx.MockTransport(hello_world),
+        mounts={"http://disabled.example.org": None},
+    )
+    client.close()
+    assert client.is_closed
+
+
+def test_build_request_with_timeout_extension():
+    with httpx.Client(timeout=5.0) as client:
+        request = client.build_request(
+            "GET", "http://example.com", extensions={"timeout": {"connect": 1.0}}
+        )
+
+    assert request.extensions["timeout"] == {"connect": 1.0}
+
+
+def test_transport_returning_async_response_to_sync_client():
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, stream=httpx.AsyncByteStream())
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        with pytest.raises(RuntimeError):
+            client.get("http://example.com")
