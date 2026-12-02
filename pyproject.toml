@@ -138,3 +138,8 @@ markers = [
 omit = ["venv/*"]
 branch = true
 include = ["httpx/*", "tests/*"]
+
+[tool.mutmut]
+source_paths = ["httpx/_urlparse.py"]
+also_copy = ["httpx/"]
+pytest_add_cli_args_test_selection = ["tests/"]

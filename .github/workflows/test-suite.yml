@@ -150,6 +150,25 @@ jobs:
       - name: "Run the bats tests of scripts/"
         run: "npx bats tests/scripts"
 
+  mutation:
+    name: "Mutation testing (URL parser)"
+    runs-on: "ubuntu-latest"
+
+    steps:
+      - uses: "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"  # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: "actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1"  # v6.3.0
+        with:
+          python-version: "3.13"
+      - name: "Install dependencies"
+        run: |
+          scripts/install
+          # mutmut mutates a copy of httpx/: the installed one must not shadow it.
+          pip uninstall --yes httpx
+      - name: "Run mutmut"
+        run: "scripts/mutation"
+
   fuzz:
     name: "Fuzz"
     runs-on: "ubuntu-latest"
