@@ -132,8 +132,10 @@ jobs:
       - uses: "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"  # v4.4.0
         with:
           persist-credentials: false
+      - name: "Install the Node tools (package-lock.json)"
+        run: "npm ci"
       - name: "Run jscpd (settings and threshold in .jscpd.json)"
-        run: "npx --yes jscpd@5.4.3"
+        run: "npx jscpd"
 
   script-tests:
     name: "Script tests"
@@ -143,10 +145,10 @@ jobs:
       - uses: "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"  # v4.4.0
         with:
           persist-credentials: false
-      - name: "Install bats"
-        run: "npm install --global bats@1.13.0"
+      - name: "Install the Node tools (package-lock.json)"
+        run: "npm ci"
       - name: "Run the bats tests of scripts/"
-        run: "bats tests/scripts"
+        run: "npx bats tests/scripts"
 
   fuzz:
     name: "Fuzz"
