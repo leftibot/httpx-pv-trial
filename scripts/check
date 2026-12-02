@@ -17,5 +17,5 @@ ${PREFIX}ruff check "$@"
 ${PREFIX}lizard --languages python --length 60 --warnings_only httpx fuzz
 ${PREFIX}shellcheck scripts/*
 ${PREFIX}shfmt --indent 4 --diff scripts
-${PREFIX}actionlint
+${PREFIX}actionlint -shellcheck "${PREFIX}shellcheck"
 ${PREFIX}zizmor --offline .github/workflows
