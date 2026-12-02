@@ -20,6 +20,7 @@ build==1.3.0
 twine==7.0.0
 
 # Tests & Linting
+actionlint-py==1.7.12.25
 coverage[toml]==7.10.6; python_version < "3.11"
 # 7.17+ measures `async with` branches correctly on Python 3.14, but needs 3.11+.
 coverage[toml]==7.18.0; python_version >= "3.11"
@@ -34,3 +35,4 @@ trio==0.31.0
 trio-typing==0.10.0
 trustme==1.2.1
 uvicorn==0.38.0
+zizmor==1.33.1

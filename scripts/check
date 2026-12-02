@@ -15,3 +15,5 @@ ${PREFIX}mypy "$@"
 ${PREFIX}ruff check "$@"
 ${PREFIX}shellcheck scripts/*
 ${PREFIX}shfmt --indent 4 --diff scripts
+${PREFIX}actionlint
+${PREFIX}zizmor --offline .github/workflows
