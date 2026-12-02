@@ -134,3 +134,10 @@ def test_queryparams_are_hashable():
     )
 
     assert len(set(params)) == 2
+
+
+def test_queryparams_invalid_arguments():
+    with pytest.raises(TypeError):
+        httpx.QueryParams({"a": "1"}, {"b": "2"})
+    with pytest.raises(TypeError):
+        httpx.QueryParams({"a": "1"}, b="2")

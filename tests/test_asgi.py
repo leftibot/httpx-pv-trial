@@ -251,3 +251,43 @@ async def test_asgi_ignores_unknown_message_types():
 
     assert response.status_code == 200
     assert response.text == "ok"
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(
+    "messages",
+    [
+        pytest.param(
+            [
+                {"type": "http.response.start", "status": 200, "headers": []},
+                {"type": "http.response.start", "status": 200, "headers": []},
+            ],
+            id="started-twice",
+        ),
+        pytest.param(
+            [
+                {"type": "http.response.start", "status": 200, "headers": []},
+                {"type": "http.response.body", "body": b"ok"},
+                {"type": "http.response.body", "body": b"more"},
+            ],
+            id="body-after-end",
+        ),
+        pytest.param(
+            [{"type": "http.response.start", "status": 200, "headers": []}],
+            id="never-completed",
+        ),
+        pytest.param(
+            [{"type": "http.response.body", "body": b"ok"}],
+            id="never-started",
+        ),
+    ],
+)
+async def test_asgi_app_breaking_the_protocol(messages):
+    async def app(scope, receive, send):
+        for message in messages:
+            await send(message)
+
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(transport=transport) as client:
+        with pytest.raises(RuntimeError):
+            await client.get("http://www.example.org/")

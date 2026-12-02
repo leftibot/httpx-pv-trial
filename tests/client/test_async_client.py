@@ -406,3 +406,13 @@ async def test_async_client_with_disabled_mount():
     )
     await client.aclose()
     assert client.is_closed
+
+
+@pytest.mark.anyio
+async def test_transport_returning_sync_response_to_async_client():
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, stream=httpx.SyncByteStream())
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        with pytest.raises(RuntimeError):
+            await client.get("http://example.com")

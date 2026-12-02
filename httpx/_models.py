@@ -1203,7 +1203,8 @@ class Cookies(typing.MutableMapping[str, str]):
         if domain is not None:
             args.append(domain)
         if path is not None:
-            assert domain is not None
+            if domain is None:
+                raise ValueError("A path can only be given together with a domain.")
             args.append(path)
         self.jar.clear(*args)
 

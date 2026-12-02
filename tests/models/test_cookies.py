@@ -115,3 +115,12 @@ def test_cookies_clear_all():
 
     cookies.clear()
     assert len(cookies) == 0
+
+
+def test_cookies_clear_path_without_domain():
+    cookies = httpx.Cookies()
+    cookies.set("name", "value", domain="example.com", path="/")
+
+    with pytest.raises(ValueError):
+        cookies.clear(path="/")
+    assert len(cookies) == 1

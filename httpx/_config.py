@@ -94,10 +94,11 @@ class Timeout:
     ) -> None:
         if isinstance(timeout, Timeout):
             # Passed as a single explicit Timeout.
-            assert connect is UNSET
-            assert read is UNSET
-            assert write is UNSET
-            assert pool is UNSET
+            if any(value is not UNSET for value in (connect, read, write, pool)):
+                raise TypeError(
+                    "Cannot pass 'connect', 'read', 'write' or 'pool' together "
+                    "with a Timeout instance."
+                )
             self.connect = timeout.connect  # type: typing.Optional[float]
             self.read = timeout.read  # type: typing.Optional[float]
             self.write = timeout.write  # type: typing.Optional[float]

@@ -500,3 +500,12 @@ def test_build_request_with_timeout_extension():
         )
 
     assert request.extensions["timeout"] == {"connect": 1.0}
+
+
+def test_transport_returning_async_response_to_sync_client():
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, stream=httpx.AsyncByteStream())
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        with pytest.raises(RuntimeError):
+            client.get("http://example.com")
