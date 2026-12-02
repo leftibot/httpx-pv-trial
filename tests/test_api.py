@@ -92,9 +92,8 @@ def test_httpcore_lazy_loading(server):
     import sys
 
     # unload our module if it is already loaded
-    if "httpx" in sys.modules:
-        del sys.modules["httpx"]
-        del sys.modules["httpcore"]
+    sys.modules.pop("httpx", None)
+    sys.modules.pop("httpcore", None)
     import httpx
 
     assert "httpcore" not in sys.modules

@@ -373,3 +373,36 @@ async def test_server_extensions(server):
         response = await client.get(url)
     assert response.status_code == 200
     assert response.extensions["http_version"] == b"HTTP/1.1"
+
+
+@pytest.mark.anyio
+async def test_async_client_close_is_idempotent():
+    closed: list[str] = []
+
+    class Transport(httpx.AsyncBaseTransport):
+        async def aclose(self) -> None:
+            closed.append("transport")
+
+    client = httpx.AsyncClient(transport=Transport())
+    await client.aclose()
+    await client.aclose()
+
+    assert closed == ["transport"]
+
+
+@pytest.mark.anyio
+async def test_async_client_with_disabled_mount():
+    # A mount of `None` disables a transport for those requests. Opening and
+    # closing the client must skip it.
+    async with httpx.AsyncClient(
+        transport=httpx.MockTransport(hello_world),
+        mounts={"http://disabled.example.org": None},
+    ) as client:
+        assert (await client.get("http://example.com")).status_code == 200
+
+    client = httpx.AsyncClient(
+        transport=httpx.MockTransport(hello_world),
+        mounts={"http://disabled.example.org": None},
+    )
+    await client.aclose()
+    assert client.is_closed
