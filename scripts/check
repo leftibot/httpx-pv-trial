@@ -15,7 +15,7 @@ ${PREFIX}mypy "$@"
 ${PREFIX}ruff check "$@"
 # Function length and complexity; whitelizard.txt lists the baseline.
 ${PREFIX}lizard --languages python --length 60 --warnings_only httpx fuzz
-${PREFIX}shellcheck scripts/*
-${PREFIX}shfmt --indent 4 --diff scripts
+${PREFIX}shellcheck scripts/* tests/scripts/*.bats
+${PREFIX}shfmt --indent 4 --diff scripts tests/scripts
 ${PREFIX}actionlint -shellcheck "${PREFIX}shellcheck"
 ${PREFIX}zizmor --offline .github/workflows
