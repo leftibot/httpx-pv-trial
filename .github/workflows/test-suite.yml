@@ -125,6 +125,6 @@ jobs:
         with:
           python-version: "3.13"
       - name: "Install dependencies"
-        run: "pip install -e .[brotli,zstd] atheris==3.1.0"
+        run: "pip install -e '.[brotli,zstd]' atheris==3.1.0"
       - name: "Run fuzz targets"
         run: "scripts/fuzz 120"
