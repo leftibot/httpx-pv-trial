@@ -13,6 +13,8 @@ set -x
 ${PREFIX}ruff format "$@" --diff
 ${PREFIX}mypy "$@"
 ${PREFIX}ruff check "$@"
+# Function length and complexity; whitelizard.txt lists the baseline.
+${PREFIX}lizard --languages python --length 60 --warnings_only httpx fuzz
 ${PREFIX}shellcheck scripts/*
 ${PREFIX}shfmt --indent 4 --diff scripts
 ${PREFIX}actionlint

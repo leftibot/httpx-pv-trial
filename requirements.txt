@@ -25,6 +25,7 @@ coverage[toml]==7.10.6; python_version < "3.11"
 # 7.17+ measures `async with` branches correctly on Python 3.14, but needs 3.11+.
 coverage[toml]==7.18.0; python_version >= "3.11"
 cryptography==51.0.0
+lizard==1.26.1
 mypy==1.17.1
 pip-audit==2.10.1
 pytest==9.2.0

@@ -1,0 +1,13 @@
+# Functions longer than 60 lines (or with a cyclomatic complexity over 15)
+# when the lizard gate was added: a baseline, not an exemption to grow.
+# Remove an entry once its function is split; add none.
+# lizard names Python methods without their class, so an entry covers every
+# function of that name in the file.
+httpx/_api.py:request
+httpx/_client.py:__init__
+httpx/_config.py:__init__
+httpx/_main.py:print_help
+httpx/_transports/asgi.py:handle_async_request
+httpx/_transports/default.py:__init__
+httpx/_urlparse.py:urlparse
+httpx/_urls.py:__init__
