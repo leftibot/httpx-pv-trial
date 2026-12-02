@@ -86,7 +86,7 @@ The async response streaming methods are:
 
 For situations when context block usage is not practical, it is possible to enter "manual mode" by sending a [`Request` instance](advanced/clients.md#request-instances) using `client.send(..., stream=True)`.
 
-Example in the context of forwarding the response to a streaming web endpoint with [Starlette](https://www.starlette.io):
+Example in the context of forwarding the response to a streaming web endpoint with [Starlette](https://starlette.dev):
 
 ```python
 import httpx
