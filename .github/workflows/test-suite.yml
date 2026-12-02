@@ -57,6 +57,20 @@ jobs:
       - name: "Run tests"
         run: "scripts/test"
 
+  audit:
+    name: "Dependency audit"
+    runs-on: "ubuntu-latest"
+
+    steps:
+      - uses: "actions/checkout@v4"
+      - uses: "actions/setup-python@v6"
+        with:
+          python-version: "3.13"
+      - name: "Install dependencies"
+        run: "scripts/install"
+      - name: "Audit installed packages for known vulnerabilities"
+        run: "scripts/audit"
+
   fuzz:
     name: "Fuzz"
     runs-on: "ubuntu-latest"

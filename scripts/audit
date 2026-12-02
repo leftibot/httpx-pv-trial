@@ -1,0 +1,13 @@
+#!/bin/sh -e
+
+# Check every installed package (httpx's dependencies and its pinned
+# tooling) against the known-vulnerability databases.
+
+export PREFIX=""
+if [ -d 'venv' ]; then
+    export PREFIX="venv/bin/"
+fi
+
+set -x
+
+${PREFIX}pip-audit --skip-editable
