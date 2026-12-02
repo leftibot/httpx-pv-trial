@@ -113,6 +113,17 @@ jobs:
       - name: "Run markdownlint-cli2 (settings in .markdownlint-cli2.yaml)"
         uses: "DavidAnson/markdownlint-cli2-action@3ce8f712b5d8f31acd8e201be6d97e3d2bb23eb7"  # v25.1.0
 
+  copy-paste:
+    name: "Copy-paste detection"
+    runs-on: "ubuntu-latest"
+
+    steps:
+      - uses: "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"  # v4.4.0
+        with:
+          persist-credentials: false
+      - name: "Run jscpd (settings and threshold in .jscpd.json)"
+        run: "npx --yes jscpd@5.4.3"
+
   fuzz:
     name: "Fuzz"
     runs-on: "ubuntu-latest"

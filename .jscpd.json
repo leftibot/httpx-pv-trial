@@ -1,0 +1,6 @@
+{
+  "path": ["httpx", "fuzz"],
+  "threshold": 13,
+  "reporters": ["console"],
+  "absolute": false
+}
