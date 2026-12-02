@@ -25,6 +25,8 @@ cryptography==45.0.7
 mypy==1.17.1
 pytest==8.4.1
 ruff==0.12.11
+shellcheck-py==0.11.0.1
+shfmt-py==4.2.0
 trio==0.31.0
 trio-typing==0.10.0
 trustme==1.2.1
