@@ -111,7 +111,9 @@ URL_REGEX = re.compile(
         r"(?:\?(?P<query>{query}))?"
         r"(?:#(?P<fragment>{fragment}))?"
     ).format(
-        scheme="([a-zA-Z][a-zA-Z0-9+.-]*)?",
+        # A scheme, or none at all only before "://" (as in "://example.com"):
+        # a lone leading ":" is part of the path, not an empty scheme.
+        scheme="[a-zA-Z][a-zA-Z0-9+.-]*|(?=://)",
         authority="[^/?#]*",
         path="[^?#]*",
         query="[^#]*",

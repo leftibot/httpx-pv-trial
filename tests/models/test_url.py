@@ -60,6 +60,14 @@ def test_url_no_scheme():
     assert url.path == "/"
 
 
+@pytest.mark.parametrize("url", [":", ":path", ":R:", ":/path"])
+def test_url_leading_colon_is_not_an_empty_scheme(url):
+    # Without "://" after it, a leading ":" does not end an empty scheme: it
+    # starts the path, which a relative URL's path may not.
+    with pytest.raises(httpx.InvalidURL):
+        httpx.URL(url)
+
+
 def test_url_no_authority():
     url = httpx.URL("http://")
     assert url.scheme == "http"
