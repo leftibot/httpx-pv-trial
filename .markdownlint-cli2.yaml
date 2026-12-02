@@ -1,0 +1,25 @@
+# markdownlint-cli2 settings for the MkDocs documentation (docs/).
+globs:
+  - "docs/**/*.md"
+config:
+  # Formatting rules that don't fit these docs:
+  # one paragraph per line, so no line length (MD013);
+  MD013: false
+  # MkDocs (Python-Markdown) needs 4-space indents for nested lists (MD007).
+  MD007:
+    indent: 4
+  # Non-bug lint rules that these docs break on purpose:
+  # MkDocs takes each page's title from the nav, so pages need no H1 (MD041);
+  MD041: false
+  # MkDocs Material pages embed HTML (logos, figures) (MD033);
+  MD033: false
+  # admonitions (`!!! note`) are indented blocks, which MD046 sees as code;
+  MD046: false
+  # bold lead-ins introduce list items and examples, not sections (MD036);
+  MD036: false
+  # shell examples show the `$` prompt without output (MD014).
+  MD014: false
+  # Repeated subsection names ("Example", "Configuration") under different
+  # sections are fine (MD024).
+  MD024:
+    siblings_only: true

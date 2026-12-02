@@ -172,7 +172,6 @@ trio.run(main)
 !!! important
     The `trio` package must be installed to use the Trio backend.
 
-
 ### [AnyIO](https://github.com/agronholm/anyio)
 
 AnyIO is an [asynchronous networking and concurrency library](https://anyio.readthedocs.io/) that works on top of either `asyncio` or `trio`. It blends in with native libraries of your chosen backend (defaults to `asyncio`).
