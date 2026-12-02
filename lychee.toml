@@ -1,0 +1,7 @@
+# lychee link checker settings (run by the "Lint the docs" CI job).
+# A site that rate-limits CI's shared runners (429) is up, not broken; a
+# missing page (404) or a dead host still fails.
+accept = ["200..=299", "429"]
+# Retry transient failures (GitHub answers 503 now and then).
+max_retries = 5
+retry_wait_time = 5
