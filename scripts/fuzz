@@ -1,0 +1,15 @@
+#!/bin/sh -e
+
+# Run each fuzz target for a while (default: 60 seconds each).
+# Needs atheris: pip install atheris
+
+export PREFIX=""
+if [ -d 'venv' ]; then
+    export PREFIX="venv/bin/"
+fi
+SECONDS_PER_TARGET="${1:-60}"
+
+set -x
+
+${PREFIX}python fuzz/fuzz_url.py -max_total_time="$SECONDS_PER_TARGET"
+${PREFIX}python fuzz/fuzz_response_body.py -max_total_time="$SECONDS_PER_TARGET"

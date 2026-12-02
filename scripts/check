@@ -5,7 +5,7 @@ if [ -d 'venv' ]; then
     export PREFIX="venv/bin/"
 fi
 # The files to check, as the positional parameters (sh has no arrays).
-set -- httpx tests
+set -- httpx tests fuzz
 
 set -x
 
