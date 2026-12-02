@@ -907,3 +907,63 @@ def test_ipv6_url_copy_with_host(url_str, new_host):
     assert url.host == "::ffff:192.168.0.1"
     assert url.netloc == b"[::ffff:192.168.0.1]:1234"
     assert str(url) == "http://[::ffff:192.168.0.1]:1234"
+
+
+# The tests below were written from the mutants mutmut left alive in
+# httpx/_urlparse.py: each pins a behaviour no test checked.
+
+
+def test_url_component_at_the_length_limit_is_allowed():
+    from httpx._urlparse import MAX_URL_LENGTH
+
+    path = "/" + "x" * (MAX_URL_LENGTH - 1)
+    assert httpx.URL("https://www.example.com", path=path).path == path
+
+
+def test_url_non_printing_character_reports_the_first_position():
+    with pytest.raises(httpx.InvalidURL) as exc:
+        httpx.URL("https://www.example.com/\n/\n")
+    assert str(exc.value) == (
+        "Invalid non-printable ASCII character in URL, '\\n' at position 24."
+    )
+
+
+def test_url_copy_with_keeps_the_fragment():
+    url = httpx.URL("https://example.com/path#section")
+    assert url.copy_with(path="/other").fragment == "section"
+
+
+def test_url_copy_with_port_none_drops_the_port():
+    url = httpx.URL("https://example.com:8080/")
+    assert url.copy_with(port=None) == httpx.URL("https://example.com/")
+
+
+def test_url_copy_with_username_or_password_alone():
+    url = httpx.URL("https://example.com/")
+    with_username = url.copy_with(username="user")
+    assert (with_username.username, with_username.password) == ("user", "")
+    with_password = url.copy_with(password="secret")
+    assert (with_password.username, with_password.password) == ("", "secret")
+
+
+def test_url_copy_with_empty_components():
+    url = httpx.URL("https://user:pw@example.com:8080/path?query#frag")
+    assert url.copy_with(raw_path=b"").raw_path == b"/"
+    assert url.copy_with(netloc=b"").host == ""
+    assert url.copy_with(host="").host == ""
+
+
+def test_url_whitespace_only_fragment_is_escaped():
+    assert str(httpx.URL("https://example.com/# ")) == "https://example.com/#%20"
+
+
+def test_url_non_printing_character_in_component_reports_the_first_position():
+    with pytest.raises(httpx.InvalidURL) as exc:
+        httpx.URL("https://www.example.com", path="/\n/\n")
+    assert str(exc.value).endswith("'\\n' at position 1.")
+
+
+@pytest.mark.parametrize("host", ["::1]", "[::1"])
+def test_url_half_bracketed_ipv6_host_is_invalid(host):
+    with pytest.raises(httpx.InvalidURL):
+        httpx.URL("http://example.com/").copy_with(host=host)
