@@ -112,6 +112,8 @@ jobs:
           persist-credentials: false
       - name: "Run markdownlint-cli2 (settings in .markdownlint-cli2.yaml)"
         uses: "DavidAnson/markdownlint-cli2-action@3ce8f712b5d8f31acd8e201be6d97e3d2bb23eb7"  # v25.1.0
+        with:
+          globs: "docs/**/*.md"
       - name: "Check the links in the docs and README"
         uses: "lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8"  # v2.9.0
         with:
