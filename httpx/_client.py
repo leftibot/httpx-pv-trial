@@ -675,7 +675,7 @@ class Client(BaseClient):
 
         if http2:
             try:
-                import h2  # noqa
+                import h2  # noqa: F401
             except ImportError:  # pragma: no cover
                 raise ImportError(
                     "Using http2=True, but the 'h2' package is not installed. "
@@ -1389,7 +1389,7 @@ class AsyncClient(BaseClient):
 
         if http2:
             try:
-                import h2  # noqa
+                import h2  # noqa: F401
             except ImportError:  # pragma: no cover
                 raise ImportError(
                     "Using http2=True, but the 'h2' package is not installed. "

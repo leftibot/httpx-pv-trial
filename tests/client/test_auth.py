@@ -342,15 +342,15 @@ async def test_auth_invalid_type() -> None:
     with pytest.raises(TypeError):
         client = httpx.AsyncClient(
             transport=httpx.MockTransport(app),
-            auth="not a tuple, not a callable",  # type: ignore
+            auth="not a tuple, not a callable",  # type: ignore[arg-type]
         )
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(app)) as client:
         with pytest.raises(TypeError):
-            await client.get(auth="not a tuple, not a callable")  # type: ignore
+            await client.get(auth="not a tuple, not a callable")  # type: ignore[arg-type, call-arg]
 
         with pytest.raises(TypeError):
-            client.auth = "not a tuple, not a callable"  # type: ignore
+            client.auth = "not a tuple, not a callable"  # type: ignore[assignment]
 
 
 @pytest.mark.anyio

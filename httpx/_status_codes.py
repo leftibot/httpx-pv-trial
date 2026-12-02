@@ -38,7 +38,7 @@ class codes(IntEnum):
     @classmethod
     def get_reason_phrase(cls, value: int) -> str:
         try:
-            return codes(value).phrase  # type: ignore
+            return codes(value).phrase  # type: ignore[attr-defined, no-any-return]
         except ValueError:
             return ""
 

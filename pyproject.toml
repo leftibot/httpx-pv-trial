@@ -96,7 +96,7 @@ pattern = 'src="(docs/img/.*?)"'
 replacement = 'src="https://raw.githubusercontent.com/encode/httpx/master/\1"'
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "B", "PIE"]
+select = ["E", "F", "I", "B", "PIE", "PGH"]
 
 [tool.ruff.lint.isort]
 combine-as-imports = true
@@ -107,6 +107,7 @@ combine-as-imports = true
 [tool.mypy]
 ignore_missing_imports = true
 strict = true
+enable_error_code = ["ignore-without-code"]
 
 [[tool.mypy.overrides]]
 module = "tests.*"

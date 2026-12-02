@@ -186,7 +186,7 @@ class HTTPTransport(BaseTransport):
             )
         elif proxy.url.scheme in ("socks5", "socks5h"):
             try:
-                import socksio  # noqa
+                import socksio  # noqa: F401
             except ImportError:  # pragma: no cover
                 raise ImportError(
                     "Using SOCKS proxy, but the 'socksio' package is not installed. "
@@ -330,7 +330,7 @@ class AsyncHTTPTransport(AsyncBaseTransport):
             )
         elif proxy.url.scheme in ("socks5", "socks5h"):
             try:
-                import socksio  # noqa
+                import socksio  # noqa: F401
             except ImportError:  # pragma: no cover
                 raise ImportError(
                     "Using SOCKS proxy, but the 'socksio' package is not installed. "

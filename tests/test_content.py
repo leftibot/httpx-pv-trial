@@ -38,7 +38,7 @@ async def test_bytes_content():
 
     # Support 'data' for compat with requests.
     with pytest.warns(DeprecationWarning):
-        request = httpx.Request(method, url, data=b"Hello, world!")  # type: ignore
+        request = httpx.Request(method, url, data=b"Hello, world!")  # type: ignore[arg-type]
     assert isinstance(request.stream, typing.Iterable)
     assert isinstance(request.stream, typing.AsyncIterable)
 
@@ -113,7 +113,7 @@ async def test_iterator_content():
 
     # Support 'data' for compat with requests.
     with pytest.warns(DeprecationWarning):
-        request = httpx.Request(method, url, data=hello_world())  # type: ignore
+        request = httpx.Request(method, url, data=hello_world())  # type: ignore[arg-type]
     assert isinstance(request.stream, typing.Iterable)
     assert not isinstance(request.stream, typing.AsyncIterable)
 
@@ -149,7 +149,7 @@ async def test_aiterator_content():
 
     # Support 'data' for compat with requests.
     with pytest.warns(DeprecationWarning):
-        request = httpx.Request(method, url, data=hello_world())  # type: ignore
+        request = httpx.Request(method, url, data=hello_world())  # type: ignore[arg-type]
     assert not isinstance(request.stream, typing.Iterable)
     assert isinstance(request.stream, typing.AsyncIterable)
 
@@ -358,10 +358,10 @@ async def test_empty_request():
 
 def test_invalid_argument():
     with pytest.raises(TypeError):
-        httpx.Request(method, url, content=123)  # type: ignore
+        httpx.Request(method, url, content=123)  # type: ignore[arg-type]
 
     with pytest.raises(TypeError):
-        httpx.Request(method, url, content={"a": "b"})  # type: ignore
+        httpx.Request(method, url, content={"a": "b"})  # type: ignore[dict-item]
 
 
 @pytest.mark.anyio
@@ -483,7 +483,7 @@ async def test_response_aiterator_content():
 
 def test_response_invalid_argument():
     with pytest.raises(TypeError):
-        httpx.Response(200, content=123)  # type: ignore
+        httpx.Response(200, content=123)  # type: ignore[arg-type]
 
 
 def test_ensure_ascii_false_with_french_characters():

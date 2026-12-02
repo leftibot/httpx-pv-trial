@@ -464,7 +464,7 @@ def test_url_invalid_type():
         pass
 
     with pytest.raises(TypeError):
-        httpx.URL(ExternalURLClass())  # type: ignore
+        httpx.URL(ExternalURLClass())  # type: ignore[arg-type]
 
 
 def test_url_with_invalid_component():

@@ -30,7 +30,7 @@ except ImportError:  # pragma: no cover
 try:
     import zstandard
 except ImportError:  # pragma: no cover
-    zstandard = None  # type: ignore
+    zstandard = None  # type: ignore[assignment]
 
 
 class ContentDecoder:

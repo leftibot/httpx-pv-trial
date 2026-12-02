@@ -140,7 +140,7 @@ class FileField:
                 filename, fileobj, content_type = value
             else:
                 # all 4 parameters included
-                filename, fileobj, content_type, headers = value  # type: ignore
+                filename, fileobj, content_type, headers = value  # type: ignore[assignment]
         else:
             filename = Path(str(getattr(value, "name", "upload"))).name
             fileobj = value
