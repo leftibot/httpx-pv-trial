@@ -56,7 +56,8 @@ def test_logging_request(server, caplog):
         response = client.get(server.url)
         assert response.status_code == 200
 
-    assert caplog.record_tuples == [
+    # Only httpx's own records: the test server logs to "uvicorn.access".
+    assert [r for r in caplog.record_tuples if r[0] == "httpx"] == [
         (
             "httpx",
             logging.INFO,
@@ -71,7 +72,8 @@ def test_logging_redirect_chain(server, caplog):
         response = client.get(server.url.copy_with(path="/redirect_301"))
         assert response.status_code == 200
 
-    assert caplog.record_tuples == [
+    # Only httpx's own records: the test server logs to "uvicorn.access".
+    assert [r for r in caplog.record_tuples if r[0] == "httpx"] == [
         (
             "httpx",
             logging.INFO,
