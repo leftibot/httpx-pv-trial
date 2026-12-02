@@ -668,6 +668,11 @@ class Response:
                     encoding = self.default_encoding
                 elif hasattr(self, "_content"):
                     encoding = self.default_encoding(self._content)
+                else:
+                    # Autodetection needs the body, which has not been read
+                    # yet: answer UTF-8 for now, but don't remember it, so that
+                    # once the body is read the encoding is detected from it.
+                    return "utf-8"
             self._encoding = encoding or "utf-8"
         return self._encoding
 
