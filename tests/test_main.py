@@ -168,14 +168,14 @@ def test_auth(server):
     ]
 
 
-def test_download(server):
+def test_download(server, tmp_path):
     url = str(server.url)
     runner = CliRunner()
-    with runner.isolated_filesystem():
-        runner.invoke(httpx.main, [url, "--download", "index.txt"])
-        assert os.path.exists("index.txt")
-        with open("index.txt", "r") as input_file:
-            assert input_file.read() == "Hello, world!"
+    target = tmp_path / "index.txt"
+    runner.invoke(httpx.main, [url, "--download", str(target)])
+    assert os.path.exists(target)
+    with open(target, "r") as input_file:
+        assert input_file.read() == "Hello, world!"
 
 
 def test_errors():
