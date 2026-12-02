@@ -16,7 +16,7 @@ jobs:
     runs-on: "ubuntu-latest"
     env:
       # Raised as gates are put in place; the job fails below it.
-      MIN_COMPLETENESS: "91"
+      MIN_COMPLETENESS: "93"
     steps:
       - uses: "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"  # v7.0.1
         with:
